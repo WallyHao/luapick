@@ -1,6 +1,8 @@
 # luapick
 
-`luapick` 是一个用 Rust 编写、以 Lua 作为扩展的终端选择器。
+`luapick` 是一个用 Rust 编写、以 Lua 作为扩展的终端选择器。它把 CLI 工具接入一套固定的 TUI：宿主负责搜索、选择、标记、表单、预览和终端生命周期，Lua 后端只负责提供数据与动作。新增一个选择器通常只需要一份 Lua 脚本，不必再维护一套终端界面。
+
+![luapick 的终端界面](assets/screenshot.png)
 
 ## 为什么做 luapick
 
