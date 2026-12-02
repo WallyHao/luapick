@@ -22,6 +22,16 @@ view, or `api.back` to restore a saved page.
 
 The built-in file picker is used when no `--lua` is supplied.
 
+## Backend discovery
+
+Backends are Lua files loaded by the launcher. The launcher scans the bundled
+`config/lua` directory and the user `$XDG_CONFIG_HOME/luapick/lua` directory.
+A user file with the same basename hides the bundled file. `--lua FILE`
+bypasses discovery and runs the named file directly.
+
+The launcher never creates configuration files. Use `luapick customize NAME`
+to copy one bundled backend into the user directory explicitly.
+
 ## View
 
 ```lua

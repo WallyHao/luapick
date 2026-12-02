@@ -1,11 +1,11 @@
 //! luapick: a two-panel picker driven by a resident Lua backend.
 
 mod app;
+mod cli;
+mod config;
 mod lua;
 mod terminal;
 mod ui;
-
-use std::env;
 
 use crate::app::model::{Command, Event};
 use crate::ui::{Theme, Viewport};
@@ -15,40 +15,13 @@ use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::thread;
 
-const USAGE: &str = "\
-usage: luapick [--lua FILE]
-
-  --lua FILE   run FILE as the Lua backend
-  --help       show this message
-
-With no --lua, the built-in files picker runs.
-";
-
 const DEFAULT: &str = include_str!("../config/lua/files.lua");
 
 fn main() -> ExitCode {
-    let mut script = None;
-    let mut args = env::args().skip(1);
-    while let Some(arg) = args.next() {
-        match arg.as_str() {
-            "--help" | "-h" => {
-                print!("{USAGE}");
-                return ExitCode::SUCCESS;
-            }
-            "--lua" => {
-                let Some(value) = args.next() else {
-                    eprintln!("{arg} needs a value");
-                    return ExitCode::from(2);
-                };
-                script = Some(value);
-            }
-            other => {
-                eprintln!("unknown argument: {other}");
-                eprint!("{USAGE}");
-                return ExitCode::from(2);
-            }
-        }
-    }
+    let script = match cli::parse() {
+        Ok(script) => script,
+        Err(code) => return code,
+    };
 
     let (name, source) = match script {
         Some(path) => match std::fs::read_to_string(&path) {
@@ -65,10 +38,14 @@ fn main() -> ExitCode {
         .and_then(|name| name.to_str())
         .unwrap_or(&name)
         .to_owned();
-    let theme = match Theme::load() {
+    let theme = match config::theme_path() {
+        Some(path) => Theme::load_from(&path),
+        None => Theme::load(),
+    };
+    let theme = match theme {
         Ok(theme) => theme,
-        Err(e) => {
-            eprintln!("{e}");
+        Err(error) => {
+            eprintln!("{error}");
             return ExitCode::FAILURE;
         }
     };

@@ -14,6 +14,12 @@ impl Theme {
         THEME.clone()
     }
 
+    pub(crate) fn load_from(path: &std::path::Path) -> Result<Self, String> {
+        let source = std::fs::read_to_string(path)
+            .map_err(|error| format!("{}: {error}", path.display()))?;
+        Self::parse(&source).map_err(|error| format!("{}: {error}", path.display()))
+    }
+
     pub(crate) fn parse(source: &str) -> Result<Self, String> {
         let doc: serde_yaml_ng::Value =
             serde_yaml_ng::from_str(source).map_err(|e| e.to_string())?;

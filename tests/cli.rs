@@ -1,7 +1,12 @@
 //! The command line is part of the contract, and every case here exits before
 //! the terminal is touched.
 
-use std::process::Command;
+use std::{
+    fs,
+    path::PathBuf,
+    process::Command,
+    time::{SystemTime, UNIX_EPOCH},
+};
 
 fn run(args: &[&str]) -> std::process::Output {
     Command::new(env!("CARGO_BIN_EXE_luapick"))
@@ -40,4 +45,27 @@ fn an_unknown_flag_is_a_usage_error() {
     assert_eq!(out.status.code(), Some(2));
     assert_eq!(out.stdout, b"");
     assert!(String::from_utf8_lossy(&out.stderr).contains("--nope"));
+}
+
+fn temporary_config() -> PathBuf {
+    let stamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .expect("system clock")
+        .as_nanos();
+    std::env::temp_dir().join(format!("luapick-test-{}-{stamp}", std::process::id()))
+}
+
+#[test]
+fn customize_copies_a_bundled_backend() {
+    let config = temporary_config();
+    let out = Command::new(env!("CARGO_BIN_EXE_luapick"))
+        .args(["customize", "files"])
+        .env("XDG_CONFIG_HOME", &config)
+        .env("LUAPICK_ROOT", env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("running the binary");
+    assert!(out.status.success(), "{out:?}");
+    let copied = config.join("luapick/lua/files.lua");
+    assert!(copied.is_file(), "{copied:?}");
+    let _ = fs::remove_dir_all(config);
 }

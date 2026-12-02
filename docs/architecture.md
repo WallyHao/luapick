@@ -49,6 +49,27 @@ ui       -> app view data only
 `app` does not call Lua or render directly. `ui` does not own application
 actions. The Lua thread does not touch the terminal.
 
+## User configuration
+
+User configuration is resolved from `$XDG_CONFIG_HOME/luapick`, falling back to
+`$HOME/.config/luapick`. Nothing is created on normal startup.
+
+```text
+$XDG_CONFIG_HOME/luapick/
+├── theme.yaml
+└── lua/
+    └── my-backend.lua
+```
+
+- `theme.yaml` is optional and overrides the embedded Base16 palette only.
+- `lua/` is optional. The launcher scans bundled backends and user backends;
+  a user backend with the same filename replaces the bundled one.
+- `--lua` still takes precedence over both.
+- `luapick customize NAME` copies a bundled backend into `lua/` without
+  overwriting an existing file unless `--force` is passed.
+- `luapick paths` prints the resolved paths.
+- The current working directory is never scanned automatically.
+
 ## Rendering model
 
 The terminal loop keeps the last committed `App` state. It redraws when a
