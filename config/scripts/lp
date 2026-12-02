@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+
+self=$(readlink -f -- "$0")
+root=$(CDPATH= cd -- "$(dirname -- "$self")/../.." && pwd)
+picker="$root/target/release/luapick"
+if [ ! -x "$picker" ]; then
+  picker="$root/target/debug/luapick"
+fi
+
+if [ "$#" -eq 0 ]; then
+  export LUAPICK_ROOT="$root"
+  exec "$picker" --lua "$root/config/internal/launcher.lua"
+fi
+
+exec "$picker" "$@"

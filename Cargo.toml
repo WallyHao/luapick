@@ -1,0 +1,76 @@
+[package]
+name = "luapick"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+crossterm = "0.29.0"
+mlua = { version = "0.12.3", features = ["lua54", "vendored"] }
+ratatui = { version = "0.30.2", default-features = false, features = ["crossterm_0_29", "layout-cache"] }
+serde_yaml_ng = "0.10"
+tui-input = { version = "0.15.5", default-features = false, features = ["crossterm"] }
+
+# Lint policy adapted from BeautifulRust (MIT, https://github.com/morganlinton/BeautifulRust).
+# Library-only lints are dropped: this crate is a binary, and printing the exit payload
+# to stdout is the product. Enforce in CI with:
+#   cargo clippy --all-targets -- -D warnings
+[lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+
+# Panics: return errors; every intentional panic carries a reason.
+unwrap_used = "warn"
+expect_used = "allow"
+panic_in_result_fn = "warn"
+missing_assert_message = "warn"
+
+# Suppressions explain themselves and expire.
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+
+# Unsafe is justified one operation at a time.
+undocumented_unsafe_blocks = "warn"
+multiple_unsafe_ops_per_block = "warn"
+
+# API shape.
+fn_params_excessive_bools = "warn"
+struct_excessive_bools = "warn"
+clone_on_ref_ptr = "warn"
+redundant_clone = "warn"
+rc_buffer = "warn"
+
+# Idioms.
+string_add = "warn"
+wildcard_imports = "warn"
+
+# Leftovers.
+dbg_macro = "warn"
+todo = "warn"
+
+# Lossy casts.
+as_conversions = "warn"
+cast_possible_truncation = "warn"
+cast_sign_loss = "warn"
+
+# Pedantic lints that are noise for this code.
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+module_inception = "allow"
+enum_glob_use = "allow"
+
+# Release tuning: a single codegen unit plus thin LTO lets cross-crate calls into
+# ratatui and mlua inline without the build cost of fat LTO. `strip` drops symbols
+# (panic messages still carry file:line; backtraces lose names). `panic = "abort"`
+# is deliberately unset: main's `Raw` drop guard restores the terminal while
+# unwinding, and mlua converts Rust panics in Lua callbacks into Lua errors via
+# `catch_unwind`, so aborting would turn recoverable bugs into a broken terminal.
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

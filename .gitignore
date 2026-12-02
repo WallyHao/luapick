@@ -1,0 +1,4 @@
+/target
+
+# Independent static site checkout with its own history
+/sites/picker-atlas/

@@ -1,0 +1,21 @@
+system: base16
+name: Mulberry
+author: "Yggdrasil / Stylix"
+variant: dark
+palette:
+  base00: "#120b13"
+  base01: "#1c1119"
+  base02: "#301d2a"
+  base03: "#5a3a4a"
+  base04: "#8b6f80"
+  base05: "#dcc9d2"
+  base06: "#eadce2"
+  base07: "#faf3f1"
+  base08: "#b85753"
+  base09: "#c08366"
+  base0A: "#edd5a2"
+  base0B: "#8aa073"
+  base0C: "#7ba29b"
+  base0D: "#8c90c2"
+  base0E: "#ae90c0"
+  base0F: "#753843"
